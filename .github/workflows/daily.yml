@@ -1,0 +1,27 @@
+name: 每天提取Notion红色重点
+
+on:
+  schedule:
+    - cron: '0 2 * * *'  # 每天北京时间早上10点运行（UTC+8，所以UTC是02:00）
+  workflow_dispatch:      # 也可以手动点击运行
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v3
+
+      - name: 安装Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: 安装依赖
+        run: pip install requests
+
+      - name: 运行提取脚本
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          DATABASE_ID: ${{ secrets.DATABASE_ID }}
+        run: python extract_red.py
